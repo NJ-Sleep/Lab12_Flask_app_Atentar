@@ -1,0 +1,35 @@
+body {
+    background-color: #F8F8F8;
+    font-family: Segoe UI;
+}
+
+header {
+    display: flex;
+    align-items: center;
+}
+
+header, h1 {
+    font-weight: bold;
+    color: rgb(43, 101, 101);
+    gap: 5px;
+}
+
+nav {
+    background-color: #44443B;
+    padding: 10px;
+}
+
+nav a {
+    color: orange;
+    margin-right: 10px;
+    text-decoration: none;
+}
+
+nav a:hover {
+    text-decoration: underline;
+    color: #FFA500;
+}
+
+form div {
+    margin-bottom: 10px;
+}
