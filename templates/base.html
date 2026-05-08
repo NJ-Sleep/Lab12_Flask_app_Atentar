@@ -30,11 +30,15 @@
         {% with messages = get_flashed_messages() %}
             {% if messages %}
                 {% for msg in messages %}
-                    <p>{{ msg }}</p>
+                    <p style="color: red;">{{ msg }}</p>
                 {% endfor %}
             {% endif %}
         {% endwith %}
         {% block content %}{% endblock %}
     </main>
+    <footer style="text-align:center; padding: 10px;">
+        ©2026 Flask Activity
+    </footer>
+
 </body>
 </html>

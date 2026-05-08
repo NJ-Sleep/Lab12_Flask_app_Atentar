@@ -49,23 +49,37 @@ def about():
 def contact():
     return render_template('contact.html')
 
+# Add 404 Error Handler to app.py
+@app.errorhandler(404)
+def page_not_found(e):
+    return render_template('404.html'), 404
+
 # Register new user
 @app.route('/register', methods=['GET', 'POST'])
 def register():
     form = RegisterForm()
     if form.validate_on_submit():
+        print("Form submitted")
+        existing = User.query.filter_by(email=form.email.data).first()
+        if existing:
+            flash("Email already registered.")
+            return redirect(url_for('register'))
+        
         hashed_pw = generate_password_hash(form.password.data)
         user = User(email=form.email.data, password=hashed_pw)
         db.session.add(user)
         db.session.commit()
         flash("Registration successful!")
         return redirect(url_for('login'))
+    else:
+        print("Validation failed")
     return render_template('register.html', form=form)
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     form = LoginForm()
     if form.validate_on_submit():
+        print("Form submitted!")
         user = User.query.filter_by(email=form.email.data).first()
         if user and check_password_hash(user.password, form.password.data):
             login_user(user)
@@ -73,6 +87,8 @@ def login():
             return redirect(url_for('students'))
         else:
             flash("Invalid email or password.")
+    else:
+        print("Validation failed")
     return render_template('login.html', form=form)
 
 # Logout user
@@ -87,8 +103,8 @@ def logout():
 @app.route('/students')
 @login_required
 def students():
-    student_list = Student.query.all()
-    return render_template('students.html', students=student_list)
+    students = Student.query.order_by(Student.full_name).all()
+    return render_template('students.html', students=students)
 
 # Add new student
 @app.route('/add-student', methods=['POST'])
