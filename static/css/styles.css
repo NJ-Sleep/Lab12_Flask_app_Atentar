@@ -33,3 +33,14 @@ nav a:hover {
 form div {
     margin-bottom: 10px;
 }
+
+.forms {
+    max-width: fit-content;
+    margin-top: 5px;
+    margin-left: auto;
+    margin-right: auto;
+    padding: 20px;
+    text-align: center;
+    border: #44443B 1px solid;
+    border-radius: 15px;
+}

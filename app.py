@@ -2,7 +2,7 @@ from flask import Flask, render_template, redirect, url_for, request, flash
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, login_user, login_required, logout_user, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
-
+from werkzeug.utils import secure_filename
 from forms import RegisterForm, LoginForm
 from models import db, User, Student
 import os
@@ -65,10 +65,23 @@ def register():
             flash("Email already registered.")
             return redirect(url_for('register'))
         
+        # ADMIN CHECK
+        role = 'viewer'
+
+        if form.email.data == "admin@tup.edu.ph":
+            role = 'admin'
+        
         hashed_pw = generate_password_hash(form.password.data)
-        user = User(email=form.email.data, password=hashed_pw)
+
+        user = User(
+            email=form.email.data,
+            password=hashed_pw,
+            role=role
+        )
+
         db.session.add(user)
         db.session.commit()
+
         flash("Registration successful!")
         return redirect(url_for('login'))
     else:
@@ -110,21 +123,78 @@ def students():
 @app.route('/add-student', methods=['POST'])
 @login_required
 def add_student():
+    if current_user.role != 'admin':
+        flash("Permission denied.")
+        return redirect(url_for('students'))
+
     name = request.form['name']
     email = request.form['email']
-    student = Student(full_name=name, email=email)
+
+    student = Student(
+        full_name=name, 
+        email=email
+    )
+
     db.session.add(student)
     db.session.commit()
+
+    flash("Student added successfully.")
     return redirect(url_for('students'))
 
 # Delete a student
 @app.route('/delete-student/<int:id>')
 @login_required
 def delete_student(id):
+    if current_user.role != 'admin':
+        flash("Permission denied.")
+        return redirect(url_for('students'))
+
     student = Student.query.get_or_404(id)
+
     db.session.delete(student)
     db.session.commit()
+    flash("Student deleted.")
     return redirect(url_for('students'))
+
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg'}
+def allowed_file(filename):
+
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+@app.route('/profile', methods=['GET', 'POST'])
+@login_required
+def profile():
+
+    if request.method == 'POST':
+
+        display_name = request.form['display_name']
+
+        file = request.files['image']
+
+        if file and allowed_file(file.filename):
+
+            filename = secure_filename(file.filename)
+
+            upload_path = os.path.join(
+                app.static_folder,
+                'uploads',
+                filename
+            )
+
+            file.save(upload_path)
+
+            current_user.display_name = display_name
+            current_user.image_filename = filename
+
+            db.session.commit()
+
+            flash("Profile updated successfully.")
+
+        else:
+            flash("Invalid image format.")
+
+    return render_template('profile.html')
 
 # Step 9: Run the application and create the database if not yet created
 if __name__ == '__main__':

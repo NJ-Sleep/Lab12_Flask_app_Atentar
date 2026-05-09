@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<h2>Profile Management</h2>
+
+<form method="POST" enctype="multipart/form-data">
+
+    <input type="text"
+           name="display_name"
+           placeholder="Display Name"
+           required>
+
+    <input type="file"
+           name="image"
+           accept=".jpg,.jpeg,.png"
+           required>
+
+    <button type="submit">Update Profile</button>
+
+</form>
+
+<hr>
+
+{% if current_user.image_filename %}
+
+<h3>{{ current_user.display_name }}</h3>
+
+<img src="{{ url_for('static',
+filename='uploads/' + current_user.image_filename) }}"
+width="200">
+
+{% endif %}
+
+{% endblock %}
